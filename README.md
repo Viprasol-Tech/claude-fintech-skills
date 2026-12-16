@@ -2,7 +2,9 @@
 
 <img src=".github/social-preview.png" alt="Claude Fintech Skills: Claude Code skills for code that moves money - no floats, no double charges, no forged webhooks." width="100%">
 
-### Claude Code skills for developers who build money software
+# Claude Fintech Skills: Payments, Ledgers, Webhooks and Compliance
+
+Claude Code skills for developers who build money software.
 
 **Money maths · double-entry ledgers · Stripe / Razorpay / PayPal / Adyen · webhooks · subscriptions · reconciliation · PCI DSS · KYC/AML**<br>
 The mistakes that cost fintech teams money, caught while the code is being written.
@@ -13,7 +15,7 @@ The mistakes that cost fintech teams money, caught while the code is being writt
 [![Skills](https://img.shields.io/badge/skills-8-765820?style=for-the-badge)](#-whats-inside)
 [![CI](https://img.shields.io/github/actions/workflow/status/Viprasol-Tech/claude-fintech-skills/ci.yml?branch=main&style=for-the-badge&label=tests)](https://github.com/Viprasol-Tech/claude-fintech-skills/actions/workflows/ci.yml)
 
-[Quick start](#-quick-start) · [What's inside](#-whats-inside) · [Examples](#-just-ask) · [Scripts](#-bundled-scripts) · [Changelog](CHANGELOG.md)
+[Quick start](#-quick-start) · [What's inside](#-whats-inside) · [Examples](#-just-ask) · [Scripts](#-bundled-scripts) · [Questions](#-questions-people-ask) · [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -67,7 +69,15 @@ Want every Viprasol plugin? Add the [Viprasol marketplace](https://github.com/Vi
 `claude plugin marketplace add Viprasol-Tech/claude-plugins`, then
 `claude plugin install <plugin>@viprasol`.
 
-**Option B: installer** (copies the skills to `~/.claude/skills`)
+**Option B: the open `skills` installer** ([skills.sh](https://skills.sh), needs Node.js)
+
+```bash
+npx skills add Viprasol-Tech/claude-fintech-skills --agent claude-code
+```
+
+Choose all skills when it asks: some of them share a script.
+
+**Option C: installer** (copies the skills to `~/.claude/skills`)
 
 ```bash
 git clone https://github.com/Viprasol-Tech/claude-fintech-skills
@@ -112,6 +122,30 @@ difference      -11.00
 $ python verify_webhook.py stripe --body raw.json --header "$SIG" --secret whsec_test_...
 FAIL: signature mismatch: wrong secret (test vs live, CLI vs Dashboard), or the body was parsed/re-serialised before verification
 ```
+
+## ❓ Questions people ask
+
+### Why does my Stripe webhook signature verification keep failing?
+
+The most common cause is the wrong secret, because Stripe secrets differ for test versus live and for `stripe listen` versus the Dashboard endpoint. Also verify the raw body: in Express, mount the webhook route with `express.raw` before `express.json()`. Use only the `t` and `v1` entries from the header and ignore `v0`.
+[More on this](plugins/fintech-studio/skills/webhook-security/SKILL.md)
+
+### What changed for PCI SAQ A on 31 March 2025?
+
+Since 31 March 2025, SAQ A no longer lists requirements 6.4.3 and 11.6.1. It adds an eligibility criterion instead: the merchant must confirm its site is not susceptible to attacks from scripts. Per SSC FAQ 1588, this applies to pages that embed a provider's form in an iframe, not to pure redirects.
+[More on this](plugins/fintech-studio/skills/pci-scope/SKILL.md)
+
+### Why was my Razorpay payment auto-refunded after it was authorized?
+
+Razorpay auto-refunds an authorised payment that is not captured within 3 days. Check your Dashboard capture settings. Payments without an Orders API `order_id` cannot be captured. Enable auto-capture in the Dashboard or capture explicitly. A Razorpay payment moves from `created` to `authorized` to `captured`.
+[More on this](plugins/fintech-studio/skills/payments-integration/SKILL.md)
+
+### How do I send ISK, UGX or KWD amounts to Stripe or Razorpay?
+
+Use each provider's own currency rules, not ISO. Stripe wants ISK and UGX sent as two-decimal values ending in `00`. Razorpay needs three-decimal currencies such as KWD, BHD and OMR sent with the last digit 0, so 99.991 KWD becomes `99990`. Check the provider's current currency page.
+[More on this](plugins/fintech-studio/skills/money-math/SKILL.md)
+
+Answers come from the linked skills, checked in November and December 2026. Rules, fees and limits change, so confirm one before you rely on it.
 
 ## 🗂️ Repository layout
 
